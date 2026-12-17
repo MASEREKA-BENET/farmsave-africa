@@ -1,9 +1,9 @@
 import { test,expect } from "@playwright/test";
 for(const width of [320,360,390,430,768,1024,1280,1440,1920]){
  test(`public navigation, forms and themes at ${width}px`,async({page})=>{
-  await page.setViewportSize({width,height:900});await page.goto("/");await expect(page.getByRole("heading",{name:/Save more harvest/})).toBeVisible();
+  await page.setViewportSize({width,height:900});await page.goto("/");await expect(page.getByRole("heading",{name:/Save More Harvest/i})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await page.getByRole("link",{name:/Join as a buyer/}).click();await expect(page.getByRole("heading",{name:"Grow with FarmSave"})).toBeVisible();await expect(page.getByLabel("I’m joining as")).toHaveValue("buyer");
+  await page.getByRole("link",{name:/Join as a Buyer/i}).click();await expect(page.getByRole("heading",{name:"Grow with FarmSave"})).toBeVisible();await expect(page.getByLabel("I’m joining as")).toHaveValue("buyer");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   if(width<640){await page.goto("/");await page.getByRole("button",{name:"Open navigation"}).click();await expect(page.getByRole("navigation",{name:"Mobile navigation"})).toBeVisible();await page.getByRole("button",{name:"Use dark theme"}).last().click();}else await page.getByRole("button",{name:"Use dark theme"}).click();
   await expect(page.locator("html")).toHaveClass(/dark/);await page.reload();await expect(page.locator("html")).toHaveClass(/dark/);

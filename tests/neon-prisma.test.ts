@@ -29,6 +29,7 @@ beforeAll(async () => {
   await postgres.exec(await readFile("prisma/migrations/202611050100_neon_backend/migration.sql", "utf8"));
   await postgres.exec(await readFile("prisma/migrations/202611260001_agricultural_partner_enum/migration.sql", "utf8"));
   await postgres.exec(await readFile("prisma/migrations/202611260002_agricultural_partner_auth/migration.sql", "utf8"));
+  await postgres.exec(await readFile("prisma/migrations/202612170001_public_marketplace_preview/migration.sql", "utf8"));
   await postgres.exec(await readFile("prisma/seed.sql", "utf8"));
   server = createServer(postgres, { logLevel: LogLevel.Error });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -90,6 +91,14 @@ describe("Neon schema through Prisma's PostgreSQL adapter", () => {
   it("runs marketplace relational filters through Prisma", async () => {
     const result = await pagedTable(users.buyer, "produce_listings", { where: { status: "active", crops: { is: { name: { contains: "tom", mode: "insensitive" } } }, districts: { is: { regions: { is: { country_id: "10000000-0000-0000-0000-000000000001" } } } } }, take: 20 });
     expect(result.count).toBe(1); expect(result.rows[0].id).toBe(listing);
+  });
+  it("publishes only a limited, privacy-safe projection of active marketplace listings", async () => {
+    const result = await aggregate<{ crop: string; category: string; district: string; quantity: number; unit: string; price: number }[]>(null, "public_marketplace_preview", { limit: 99 });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ crop: "Tomato", category: "Vegetables", district: "Kasese", unit: "kg", price: 2000 });
+    expect(result[0]).not.toHaveProperty("farmer_id");
+    expect(result[0]).not.toHaveProperty("phone");
+    expect(result[0]).not.toHaveProperty("locality");
   });
   it("registers agricultural partners with read-only public marketplace access", async () => {
     expect(sectionFor("agricultural_partner", "marketplace")?.write).toEqual([]);

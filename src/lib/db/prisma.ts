@@ -7,8 +7,11 @@ const globalDatabase = globalThis as unknown as { farmsavePrisma?: PrismaClient 
 export function databaseConfigured() { return Boolean(process.env.DATABASE_URL?.trim()); }
 export function authSecretConfigured() { return (process.env.AUTH_SECRET?.trim().length ?? 0) >= 32; }
 export function authConfigured() { return databaseConfigured() && authSecretConfigured(); }
+export function authConfigurationMissing() {
+  return [!databaseConfigured() && "DATABASE_URL", !authSecretConfigured() && "AUTH_SECRET (at least 32 random characters)"].filter((value): value is string => Boolean(value));
+}
 export function authConfigurationMessage() {
-  const missing = [!databaseConfigured() && "DATABASE_URL", !authSecretConfigured() && "AUTH_SECRET (at least 32 random characters)"].filter(Boolean);
+  const missing = authConfigurationMissing();
   return `Authentication is unavailable. Configure ${missing.join(" and ")} in the Vercel environment variables.`;
 }
 

@@ -31,6 +31,8 @@ npm run setup:check
 
 `prisma/migrations/` contains the canonical versioned database schema, including RLS policies, restricted runtime roles, and transactional workflow functions. `prisma/seed.sql` adds only the Uganda/Kasese operating catalogue and crop reference values. It does not create accounts or sample harvests.
 
+The latest migration also adds a public, read-only homepage preview limited to six active produce listings. It returns crop, category, quantity, unit, price, quality, availability date, and district only; it does not expose farmer names, contact information, or private localities. Apply migrations before deploying code that uses this preview.
+
 Apply migrations to a development database first. Use a separate Neon project/database for production, and use forward migrations for deployed schema changes.
 
 ## 3. Bootstrap the first production administrator
@@ -75,3 +77,5 @@ In **Vercel → Project → Settings → Environment Variables**, set these for 
 - `NEXT_PUBLIC_SITE_URL`: the canonical public site origin.
 
 Add `RESEND_API_KEY` and `EMAIL_FROM` for mail delivery, and the `S3_*` variables for private uploads if those services are enabled. Use Vercel's Production, Preview, and Development scopes deliberately; do not put real values in `.env.example` or source control. Apply reviewed database migrations separately before directing real users to the deployment.
+
+After changing Vercel environment variables, create a new deployment; existing deployments do not receive updated settings. If `/setup` appears, it lists only missing runtime variable names (never their values). Check that `DATABASE_URL` and `AUTH_SECRET` are present in the environment scope of the deployment being tested. `DIRECT_URL` is used by Prisma migration commands and should point to the same intended Neon database as `DATABASE_URL`.

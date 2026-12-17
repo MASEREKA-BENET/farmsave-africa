@@ -7,6 +7,7 @@ import { loadSection, type Filters } from "@/lib/data";
 import { resources } from "@/lib/resources";
 import type { ImpactReport } from "@/lib/metrics";
 import { ResourceTable } from "@/components/resource-table";
+import { MarketplaceListings } from "@/components/marketplace-listings";
 import { MarketplaceFilters } from "@/components/marketplace-filters";
 import { ImpactPanel } from "@/components/impact-panel";
 import { ProfilePanel } from "@/components/profile-panel";
@@ -38,7 +39,7 @@ export default async function WorkspaceSection({params,searchParams}:{params:Pro
  {report&&<ImpactPanel report={report} data={data} filters={filters}/>}
  {section.resources.length>2&&<nav className="flex flex-wrap gap-2" aria-label="Page sections">{section.resources.map(kind=><a key={kind} href={`#${kind}`} className="rounded-full border border-border bg-card px-3 py-2 text-xs hover:border-primary">{resources[kind].title}</a>)}</nav>}
  {key==="settings"&&<section className="card"><h2 className="mb-3 font-bold">Administrative announcement</h2><CommandButton spec={{label:"Publish in-app announcement",name:"manage_record",params:{kind:"announcements",record_id:auth.user.id,command:"publish"},fields:[{name:"value",label:"Announcement message",type:"textarea"}],description:"This stores a notification for every active account. It does not send email, SMS or WhatsApp."}}/></section>}
- {section.resources.map(kind=><ResourceTable key={kind} kind={kind} rows={tables[kind]?.rows??[]} count={tables[kind]?.count??0} data={data} writable={section.write.includes(kind)} role={auth.role} userId={auth.user.id}/>)}
+  {section.resources.map(kind=>key==="marketplace"&&kind==="produce_listings"?<MarketplaceListings key={kind} rows={tables[kind]?.rows??[]} data={data} writable={section.write.includes(kind)} role={auth.role} userId={auth.user.id} unavailable={errors.some(error=>error.includes("produce marketplace"))}/>:<ResourceTable key={kind} kind={kind} rows={tables[kind]?.rows??[]} count={tables[kind]?.count??0} data={data} writable={section.write.includes(kind)} role={auth.role} userId={auth.user.id}/>)}
  {maxCount>20&&<nav className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4" aria-label="Records pagination"><p className="text-xs text-muted-foreground">Page {page} · up to 20 records per table</p><div className="flex gap-2">{page>1&&<Button asChild variant="outline" size="sm"><Link href={queryFor(page-1)}>Previous</Link></Button>}{page*20<maxCount&&<Button asChild variant="outline" size="sm"><Link href={queryFor(page+1)}>Next</Link></Button>}</div></nav>}
  </div>;
 }

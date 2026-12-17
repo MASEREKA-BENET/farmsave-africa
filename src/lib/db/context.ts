@@ -47,9 +47,9 @@ export function executeCommand(userId: string, name: string, parameters: Record<
   return actorTransaction(userId, db => callFunction(db, name, parameters));
 }
 
-export async function aggregate<T>(userId: string | null, name: "workspace_summary" | "impact_report" | "public_impact" | "public_contact_info", parameters: Record<string, unknown> = {}) {
+export async function aggregate<T>(userId: string | null, name: "workspace_summary" | "impact_report" | "public_impact" | "public_contact_info" | "public_marketplace_preview", parameters: Record<string, unknown> = {}) {
   return actorTransaction(userId, async db => {
-    const args = name === "impact_report" ? Prisma.sql`${JSON.stringify(parameters)}::jsonb` : Prisma.empty;
+    const args = name === "impact_report" ? Prisma.sql`${JSON.stringify(parameters)}::jsonb` : name === "public_marketplace_preview" ? Prisma.sql`${Number(parameters.limit ?? 6)}::integer` : Prisma.empty;
     const result = await db.$queryRaw<{ result: T }[]>(Prisma.sql`SELECT ${Prisma.raw(`public.${name}`)}(${args}) AS result`);
     return result[0].result;
   });

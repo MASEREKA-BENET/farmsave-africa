@@ -29,7 +29,7 @@ export function ResourceTable({kind,rows,count,data,writable,role,userId}:{kind:
  </section>;
 }
 function Cell({field,value}:{field:string;value:string}) { return field==="status"||field==="source"?<span data-field={field} className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${["cancelled","rejected","disputed","suspended"].includes(value)?"bg-destructive/10 text-destructive":"bg-primary/10 text-primary"}`}>{label(value)}</span>:<span data-field={field} className="break-words">{value}</span>; }
-function Actions({kind,row,data,writable,role,userId}:{kind:string;row:DataRow;data:DataSet;writable:boolean;role:Role;userId:string}) {
+export function Actions({kind,row,data,writable,role,userId}:{kind:string;row:DataRow;data:DataSet;writable:boolean;role:Role;userId:string}) {
  const commands = recordCommands(kind, row, role, userId);
  const editable = writable && resources[kind].editable && (kind !== "harvests" || Number(row.total_quantity) === 0);
  return <div className="flex flex-wrap gap-2">
